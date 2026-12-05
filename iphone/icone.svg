@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b5fb8"/>
+      <stop offset="0.55" stop-color="#0b3a80"/>
+      <stop offset="1" stop-color="#061f47"/>
+    </linearGradient>
+    <linearGradient id="eclair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd84d"/>
+      <stop offset="1" stop-color="#ffab1a"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#fond)"/>
+  <rect width="1024" height="1024" fill="url(#halo)"/>
+  <!-- « A » : deux jambages et la barre, en blanc -->
+  <path d="M512 196 L292 812 L408 812 L452 680 L572 680 L616 812 L732 812 Z M512 382 L548 590 L476 590 Z"
+        fill="#ffffff" fill-rule="evenodd" stroke="#ffffff" stroke-width="18" stroke-linejoin="round"/>
+  <!-- l'éclair, en travers -->
+  <path d="M640 330 L520 560 L606 560 L548 748 L742 486 L650 486 L716 330 Z"
+        fill="url(#eclair)" stroke="#061f47" stroke-width="22" stroke-linejoin="round"/>
+</svg>
