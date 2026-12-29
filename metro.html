@@ -87,7 +87,9 @@ nav button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 <p id="pk" hidden>Touche la station la plus proche de toi</p><div class="z"><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="zf" aria-label="Voir tout le réseau" style="font-size:15px;font-weight:700">Tout</button></div><div id="card" hidden></div></div>
 <main><div id="ln"></div><div id="ls"></div><p class="sub cr">Positions des stations : TfL et © OpenStreetMap contributors.</p></main></div>
 <style>
-#bus{--c:#dc241f;--t:#fff}#bs{background:#dc241f;color:#fff;padding-block:14px}#bs label{display:block;font-weight:600;margin-bottom:6px}
+#bus{--c:#dc241f;--t:#fff}#bs{background:#dc241f;color:#fff;padding-block:14px}#bhere{width:100%;min-height:54px;margin-bottom:12px;border-radius:10px;background:#14161c;color:#fff;font-weight:700;font-size:18px}
+.near{list-style:none;margin:12px 0 0;padding:0}.near button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--rule)}.near b{font-size:18px}.near .bu{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}.near .no{min-width:44px;padding:1px 7px;font-size:15px}
+#bs label{display:block;font-weight:600;margin-bottom:6px}
 #bs .f{display:grid;grid-template-columns:minmax(0,1fr) 48px}#bq{border:0;background:none;min-height:52px;padding:0 14px;font-size:18px;font-weight:600;outline-offset:-4px}#bs .f>button{font-size:22px;color:#5a5d66;padding:0}
 #bg{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:0;list-style:none;background:#fff;color:#14161c;border-radius:10px;box-shadow:0 8px 28px #0006;max-height:300px;overflow:auto}
 #bg button{width:100%;text-align:left;padding:9px 14px;border-bottom:1px solid #e5e4de}#bg small{display:block;color:#5a5d66;font-size:14px}
@@ -97,7 +99,7 @@ nav button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 .dirs{display:grid;gap:8px;margin-top:14px}.dirs button{text-align:left;padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:600}.dirs [aria-pressed=true]{background:#dc241f;color:#fff}
 .cr{font-size:13px;padding-bottom:32px}#ld{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:var(--bg)}
 </style>
-<div id="bus" hidden><div id="bs"><div class="in"><label for="bq">Numéro de bus, arrêt ou lieu</label><div class="f"><input id="bq" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="24, Oxford Circus, Big Ben"><button id="bz" aria-label="Effacer la recherche">×</button><ul id="bg" hidden></ul></div></div></div>
+<div id="bus" hidden><div id="bs"><div class="in"><button id="bhere" hidden>Me localiser</button><label for="bq">Numéro de bus, arrêt ou lieu</label><div class="f"><input id="bq" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="24, Oxford Circus, Big Ben"><button id="bz" aria-label="Effacer la recherche">×</button><ul id="bg" hidden></ul></div></div></div>
 <div id="bw"><canvas id="bv" role="img" aria-label="Carte de toutes les lignes de bus. La liste des arrêts de la ligne choisie se trouve sous la carte."></canvas><div class="z"><button id="bi" aria-label="Zoomer">+</button><button id="bo" aria-label="Dézoomer">−</button><button id="bf" aria-label="Voir tout le réseau de bus" style="font-size:15px;font-weight:700">Tout</button></div><div id="bc" hidden></div><div id="ld"><p id="lt">Chargement des bus</p></div></div>
 <main><div id="bl"></div><p class="sub cr">Lignes au 29 décembre 2026, sans les déviations en cours. Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019.</p></main></div>
 <script type="text/plain" id="bus-stops.csv">nom,lettre,lat,lon
@@ -21666,24 +21668,30 @@ const bfit=ps=>{const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),a=Math.min(...xs),b=
 const bzoom=zoomer(BV,4,1200,()=>[BW,BH],bdraw);
 gestures(bv,BV,bzoom,bdraw,p=>{if(!B.ok)return;let b=null,m=28;const on=bsel?B.by[bsel][bdir].s:BV.k>95?B.s.keys():[];for(const i of on){const d=Math.hypot(bX(B.s[i].p)-p[0],bY(B.s[i].p)-p[1]);if(d<m){m=d;b=i}}if(b===null&&!bsel&&BV.k<=95)return bzoom(3,...p);bcard(b)});
 function bcard(i){bpt=i;const e=$('bc');e.hidden=i===null;if(i!==null){const s=B.s[i];e.innerHTML=`<button id="bx" aria-label="Fermer">×</button><h3>${esc(s.n)}</h3><p>${s.c?'Arrêt '+esc(s.c)+'. ':''}Touche un bus pour voir son trajet.</p><ul>${s.r.map(j=>{const r=B.r[j];return`<li><button data-r="${j}"><span class="${nz(r)}">${esc(r.n)}</span><span>vers ${esc(r.d)}</span></button></li>`}).join('')}</ul>`;e.scrollTop=0}bdraw()}
-function broute(j,go=1){const r=B.r[j];bsel=r.n;bdir=B.by[r.n].indexOf(r);mark=null;bcard(null);$('bq').value=r.n;busUI();if(go)bfit(B.by[r.n].flatMap(x=>x.s.map(i=>B.s[i].p)))}
-function busUI(){if(!B.ok)return;if(!bsel){$('bl').innerHTML=`<h2>${Object.keys(B.by).length} lignes de bus</h2><p class="sub">Tape un numéro pour voir une ligne. Sinon, zoome sur la carte et touche un arrêt pour voir les bus qui y passent.</p><p style="margin:14px 0 0">Les bus n’acceptent pas les espèces. Paie avec une carte sans contact, ton téléphone ou une carte Oyster, en montant seulement.</p>`;return}
+function broute(j,go=1){const r=B.r[j];bsel=r.n;bdir=B.by[r.n].indexOf(r);mark=bnear=null;bcard(null);$('bq').value=r.n;busUI();if(go)bfit(B.by[r.n].flatMap(x=>x.s.map(i=>B.s[i].p)))}
+let bnear=null;
+const dist=m=>m<1?Math.max(10,Math.round(m*100)*10)+' m':m.toFixed(1).replace('.',',')+' km';
+function busUI(){if(!B.ok)return;if(bnear&&!bsel){$('bl').innerHTML=bnear.length?`<h2>Arrêts près de toi</h2><p class="sub">Distances à vol d’oiseau. Touche un arrêt pour voir où vont ses bus.</p><ul class="near">${bnear.map(([i,m])=>{const s=B.s[i],u=[...new Map(s.r.map(j=>[B.r[j].n,B.r[j]])).values()];return`<li><button data-st="${i}"><b>${esc(s.n)}</b><span>${dist(m)}</span><small style="grid-column:1/-1">${s.c?'Arrêt '+esc(s.c):''}</small><span class="bu">${u.map(r=>`<span class="${nz(r)}">${esc(r.n)}</span>`).join('')}</span></button></li>`}).join('')}</ul>`:'<h2>Aucun arrêt à moins de 3 km</h2><p class="sub">Tu sembles être hors de la zone des bus de Londres.</p>';return}if(!bsel){$('bl').innerHTML=`<h2>${Object.keys(B.by).length} lignes de bus</h2><p class="sub">Tape un numéro pour voir une ligne. Sinon, zoome sur la carte et touche un arrêt pour voir les bus qui y passent.</p><p style="margin:14px 0 0">Les bus n’acceptent pas les espèces. Paie avec une carte sans contact, ton téléphone ou une carte Oyster, en montant seulement.</p>`;return}
   const rs=B.by[bsel],r=rs[bdir];$('bl').innerHTML=`<h2>Bus ${esc(bsel)}</h2><p class="sub">${TY[r.t]?TY[r.t]+', ':''}${r.s.length} arrêts</p><div class="dirs">${rs.map((x,i)=>`<button data-r="${x.i}" aria-pressed="${i===bdir}">Vers ${esc(x.d)}</button>`).join('')}</div><ol>${r.s.map(i=>{const s=B.s[i],o=[...new Set(s.r.map(j=>B.r[j].n))].filter(n=>n!==bsel);return`<li><button data-st="${i}">${esc(s.n)}<small>${s.c?'Arrêt '+esc(s.c):''}${s.c&&o.length?', ':''}${o.length?'aussi '+esc(o.join(', ')):''}</small></button></li>`}).join('')}</ol>`}
 $('bl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)broute(+b.dataset.r);else if(b.dataset.st){const i=+b.dataset.st;[BV.x,BV.y]=B.s[i].p;BV.k=Math.max(BV.k,260);bcard(i);top0()}};
 $('bc').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.id==='bx'?bcard(null):broute(+b.dataset.r)};
 $('bi').onclick=()=>bzoom(1.7);$('bo').onclick=()=>bzoom(1/1.7);
-const ball=()=>{bsel=mark=null;$('bq').value='';bcard(null);busUI()};
+const ball=()=>{bsel=mark=bnear=null;$('bq').value='';bcard(null);busUI()};
 $('bf').onclick=()=>{if(!B.ok)return;ball();bfit(B.s.map(s=>s.p))};
 function bsug(){const q=norm($('bq').value);if(!B.ok||!q){$('bg').hidden=true;return}
   const rr=Object.keys(B.by).filter(n=>n.toLowerCase().startsWith(q)).sort((a,b)=>a.length-b.length||(a<b?-1:1)).slice(0,6).map(n=>({r:B.by[n][0].i,n:'Bus '+n,d:B.by[n].map(x=>x.d).join(' ↔ ')}));
   const pp=IDX.filter(x=>(' '+x.q).includes(' '+q)).slice(0,4).map(x=>({p:GX[ix[x.s]],n:x.n,d:x.n===x.s?'Autour de la station':'Autour de la station '+x.s}));
   const seen={};B.s.forEach((s,i)=>{if((' '+s.q).includes(' '+q))seen[s.n]??=i});const ss=Object.entries(seen).sort((a,b)=>B.s[b[1]].q.startsWith(q)-B.s[a[1]].q.startsWith(q)||a[0].length-b[0].length).slice(0,8).map(([n,i])=>({s:i,n,d:'Arrêt de bus : '+[...new Set(B.s[i].r.map(j=>B.r[j].n))].slice(0,8).join(', ')}));
   bh=[...rr,...pp,...ss];$('bg').innerHTML=bh.length?bh.map((x,i)=>`<li><button data-h="${i}">${esc(x.n)}<small>${esc(x.d)}</small></button></li>`).join(''):'<li style="padding:14px">Rien trouvé. Essaie un numéro ou une station proche.</li>';$('bg').hidden=false}
-function bpick(x){$('bg').hidden=true;$('bq').blur();if(x.r!==undefined)return broute(x.r);bsel=null;$('bq').value=x.n;mark=null;busUI();[BV.x,BV.y]=x.p||B.s[x.s].p;BV.k=300;if(x.p){mark={n:x.n,p:x.p};bcard(null)}else bcard(x.s)}
+function bpick(x){$('bg').hidden=true;$('bq').blur();if(x.r!==undefined)return broute(x.r);bsel=bnear=null;$('bq').value=x.n;mark=null;busUI();[BV.x,BV.y]=x.p||B.s[x.s].p;BV.k=300;if(x.p){mark={n:x.n,p:x.p};bcard(null)}else bcard(x.s)}
 $('bq').oninput=bsug;$('bq').onfocus=()=>{$('bq').select();bsug()};$('bq').onkeydown=e=>{if(e.key==='Enter'&&bh[0]&&!$('bg').hidden){e.preventDefault();bpick(bh[0])}if(e.key==='Escape')$('bg').hidden=true};
 $('bg').onclick=e=>{const b=e.target.closest('[data-h]');if(b)bpick(bh[b.dataset.h])};$('bz').onclick=()=>{ball();$('bg').hidden=true};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#bs .f'))$('bg').hidden=true});
 const bro=new ResizeObserver(bsize);bro.observe($('bw'));const bmo=new MutationObserver(bdraw);bmo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',bdraw);
+if(!$('here').hidden){const b=$('bhere');b.hidden=false;b.onclick=()=>{b.textContent='Recherche de ta position';
+  navigator.geolocation.getCurrentPosition(async g=>{await busGet();b.textContent='Me localiser';if(!B.ok)return;const p=bxy(g.coords.latitude,g.coords.longitude);
+    ball();mark={n:'Tu es ici',p};bnear=B.s.map((s,i)=>[i,Math.hypot(s.p[0]-p[0],s.p[1]-p[1])]).filter(x=>x[1]<3).sort((a,b)=>a[1]-b[1]).slice(0,10);[BV.x,BV.y]=p;BV.k=420;busUI();bdraw()},
+  ()=>{b.textContent='Position refusée ou introuvable, réessayer'},{enableHighAccuracy:true,timeout:15000,maximumAge:15000})}}
 setTimeout(busGet,1500);
 lineUI();tab('trip');
 }
