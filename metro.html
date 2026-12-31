@@ -21,6 +21,8 @@ nav{border-bottom:1px solid var(--rule)}nav .in{display:flex;gap:22px}
 nav button{padding:0;font-weight:600;color:var(--mute);border-bottom:4px solid transparent;min-height:50px}
 nav button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 .head{background:var(--lc);color:var(--li);padding-block:20px 22px;transition:background .25s}
+#go2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}#go2 button{min-height:50px;border-radius:10px;box-shadow:inset 0 0 0 2px currentColor;font-weight:700;font-size:16px;padding:4px 8px}
+#home{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-bottom:10px;border-radius:10px;box-shadow:inset 0 0 0 2px currentColor;font-weight:700;font-size:18px}#hx{font-size:15px;margin:-2px 0 10px}#hx button{text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:0;margin-right:20px}
 #md{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#fff;color:#14161c;margin-bottom:16px}#md button{border-radius:9px;font-weight:700;font-size:18px}#md [aria-pressed=true]{background:#14161c;color:#fff}
 .head h1{font-size:32px;margin-bottom:14px}
 .f{position:relative;background:#fff;color:#14161c;border-radius:10px}
@@ -38,7 +40,7 @@ nav button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 <nav><div class="in"><button id="tab-trip" data-tab="trip">Trajet</button><button id="tab-map" data-tab="map">Carte métro</button><button id="tab-bus" data-tab="bus">Carte bus</button></div></nav>
 <div id="trip">
 <div id="plan">
-<header class="head"><div class="in"><div id="md" role="group" aria-label="Moyen de transport"><button data-m="metro">Métro</button><button data-m="bus">Bus</button></div><h1>Où vas-tu ?</h1><button id="here" hidden>Me localiser pour le départ</button><button id="onm">Choisir mon départ sur la carte</button>
+<header class="head"><div class="in"><div id="md" role="group" aria-label="Moyen de transport"><button data-m="metro">Métro</button><button data-m="bus">Bus</button></div><h1>Où vas-tu ?</h1><button id="here" hidden>Me localiser pour le départ</button><button id="onm">Choisir mon départ sur la carte</button><button id="home"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="ht">Retour à l’appartement</span></button><div id="hx" hidden></div><div id="go2"><button data-go="0">The Palomar</button><button data-go="1">Piccadilly Circus</button></div>
 <div class="f"><div class="row"><label for="from">Départ</label><input id="from" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Adresse, lieu ou station"><button data-clr="from" aria-label="Effacer le départ">×</button></div>
 <div class="row"><label for="to">Arrivée</label><input id="to" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Adresse, lieu ou station"><button data-clr="to" aria-label="Effacer l’arrivée">×</button></div><ul id="sug" hidden></ul></div>
 <div class="lk"><button id="swap">Inverser</button></div></div></header>
@@ -21584,7 +21586,7 @@ const SF={'Minor Delays':'Légers retards','Severe Delays':'Gros retards','Part 
 async function stat(){if(Date.now()-lst<120000)return;lst=Date.now();try{const r=await fetch('https://api.tfl.gov.uk/Line/Mode/tube,dlr,overground,elizabeth-line/Status');if(!r.ok)throw 0;const o={};for(const x of await r.json()){const l=Object.keys(L).find(l=>(API[l]||l)===x.id),b=(x.lineStatuses||[]).filter(q=>q.statusSeverity!==10&&q.statusSeverity!==18);if(l&&b.length)o[l]={t:[...new Set(b.map(q=>SF[q.statusSeverityDescription]||q.statusSeverityDescription||'Perturbée'))].join(', '),r:String(b[0].reason||'')}}LS=o}catch{lst=Date.now()-90000}
   document.querySelectorAll('[data-ls]').forEach(e=>e.innerHTML=stxt(e.dataset.ls))}
 const stxt=l=>LS[l]?`<div class="al"><b>${esc(nm(l))} : ${esc(LS[l].t)}</b>${LS[l].r?`<details><summary>Détail de TfL, en anglais</summary>${esc(LS[l].r)}</details>`:''}<button data-av="${l}">Éviter cette ligne</button></div>`:'';
-function show(){
+function show(){homeUI();
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===(S.m||'metro')));if(S.m==='bus')return bshow();
   setTimeout(stat,0);plan();for(const[k,i]of[['a','from'],['b','to']])$(i).value=S[k]?.n||'';
   const r=R[S.o],h=london().h;paint(r?.legs.find(g=>!g.walk)?.l);let o='';
@@ -21636,7 +21638,7 @@ const WEB=self===top&&/^http/.test(location.protocol)&&!/claude/.test(location.h
 async function tflPlace(t,add,signal){const r=await fetch('https://api.tfl.gov.uk/Journey/JourneyResults/940GZZLUKSX/to/'+encodeURIComponent(t.replace(/[\/?#%]/g,' ')),{signal});if(r.status===404)return 1;const j=await r.json();
   const one=q=>{const c=String(q?.commonName||''),m=/^([^,(]*)\(London\),\s*(.+)$/.exec(c),p=c.split(', '),n=m?m[2]:p[0];if(n)add(n,[/^\d+[a-z]? /i.test(n)?'Adresse':/^[a-z]{1,2}\d[a-z\d]? ?\d[a-z]{2}$/i.test(n)?'Code postal':q.placeType==='StopPoint'&&!m&&/(Station|Stop)/.test(c)?'Arrêt ou station':'Lieu',m?m[1].trim():p.slice(1).join(', ')].filter(Boolean).join(', '),+q.lat,+q.lon)};
   if(j.journeys?.length)one(j.journeys[0].legs.at(-1).arrivalPoint);else(j.toLocationDisambiguation?.disambiguationOptions||[]).slice(0,6).forEach(o=>one(o.place));return 1}
-async function lookup(t,deep){
+async function lookup(t,deep){t=t.replace(/,?\s*(Royaume-Uni|United Kingdom|Angleterre|England|UK)\s*$/i,'').trim();
   if(WC.has(t+(deep?'!':'')))return WC.get(t+(deep?'!':''));const out=[],add=(n,d,la,lo)=>{if(n&&la>51.2&&la<51.8&&lo>-1&&lo<.4){const p=bxy(la,lo);if(!out.some(o=>o.n===n&&Math.hypot(o.p[0]-p[0],o.p[1]-p[1])<.15))out.push({n,d,p,s:nst(p),web:1})}};
   const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);let ok=0;
   const pc=/\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})$/i.exec(t.trim()),alone=pc&&pc[0].length===t.trim().length;
@@ -21646,7 +21648,7 @@ async function lookup(t,deep){
   if(deep||!out.length)await tflPlace(t,add,c.signal).then(()=>{ok=1}).catch(()=>{});
   clearTimeout(to);if(!ok)return null;const r=out.slice(0,7);WC.set(t+(deep?'!':''),r);return r}
 const row=(x,i)=>`<li><button data-h="${i}">${esc(x.n)}<small>${esc(x.d)}</small></button></li>`;
-function suggest(id){clearTimeout(wt);const t=$(id).value.trim(),k=++wn;wgo=0;suggest0(id);if(!t){const rec=(S.rec||[]).filter(x=>x.s in ix);if(rec.length){hits=[...rec.map(x=>({...x,d:'Récent'})),...hits.filter(h=>!rec.some(x=>x.n===h.n)).slice(0,5)];$('sug').innerHTML=hits.map((x,i)=>row({n:x.n,d:x.d||'Près de la station '+x.s},i)).join('')}return}
+function suggest(id){clearTimeout(wt);const t=$(id).value.trim(),k=++wn;wgo=0;suggest0(id);if(!t&&homing&&id==='to'){hits=GEO?[{me:1,n:'Je suis à l’appartement',d:'Enregistrer ma position actuelle'}]:[];$('sug').innerHTML=hits.map(row).join('');$('sug').hidden=!hits.length;return}if(!t){const rec=(S.rec||[]).filter(x=>x.s in ix);if(rec.length){hits=[...rec.map(x=>({...x,d:'Récent'})),...hits.filter(h=>!rec.some(x=>x.n===h.n)).slice(0,5)];$('sug').innerHTML=hits.map((x,i)=>row({n:x.n,d:x.d||'Près de la station '+x.s},i)).join('')}return}
   if(!WEB||t.length<3)return;if(!hits.length)$('sug').innerHTML='';hits=hits.slice(0,5);[...$('sug').children].slice(5).forEach(e=>e.remove());const li=document.createElement('li');li.id='wait';li.style.cssText='padding:12px 14px;color:#5a5d66';li.textContent='Recherche des adresses et des lieux';$('sug').append(li);
   // Recherche complète (Nominatim), lancée seulement quand la personne la demande : bouton ou touche Entrée
   const put=r=>{const b=hits.length;hits=[...hits,...r.filter(x=>!hits.some(h=>h.n===x.n))];li.insertAdjacentHTML('beforebegin',hits.slice(b).map((x,i)=>row(x,b+i)).join(''));return hits.length-b};
@@ -21655,12 +21657,30 @@ function suggest(id){clearTimeout(wt);const t=$(id).value.trim(),k=++wn;wgo=0;su
   wt=setTimeout(async()=>{const r=await lookup(t);if(k!==wn||$('sug').hidden)return;if(r)put(r);if(wgo)return hits[0]?pick(hits[0]):deep();offer()},600)}
 function suggest0(id){act=id;const q=norm($(id).value);if(S.m==='bus'&&B.ok&&q)return bsuggest(q);hits=q?IDX.map(x=>[x.q.startsWith(q)?0:(' '+x.q).includes(' '+q)?1:x.q.includes(q)?2:9,x]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]):PL.filter((_,i)=>[0,3,4,5,17,20,40,46].includes(i)).map(([n,s])=>({n,s}));
   $('sug').innerHTML=hits.length?hits.map((x,i)=>`<li><button data-h="${i}">${esc(x.n)}<small>${x.n!==x.s?'Station '+esc(x.s):esc(lines(ix[x.s]).map(l=>L[l][0]).join(', '))}</small></button></li>`).join(''):'<li style="padding:14px">Rien trouvé. Essaie le nom de la station la plus proche.</li>';$('sug').hidden=false}
-const pick=x=>{wn++;S.rec=[{n:x.n,s:x.s,...(x.p&&x.n!==x.s?{p:x.p}:{})},...(S.rec||[]).filter(r=>r.n!==x.n)].slice(0,5);S[act==='from'?'a':'b']={s:x.s,n:x.n,...(x.p?{p:x.p}:{})};S.ex=0;S.o=0;$('sug').hidden=true;document.activeElement?.blur();show()};
+// Retour à l'appartement : l'adresse reste sur le téléphone, jamais dans la page
+let homing=0,hmsg='';const HN='Appartement',lab=()=>document.querySelector('label[for=to]');
+const GEO=self===top&&isSecureContext&&navigator.geolocation&&!/claude/.test(location.hostname);
+const locate=(ok,ko)=>GEO?navigator.geolocation.getCurrentPosition(g=>{S.geo=1;const p=bxy(g.coords.latitude,g.coords.longitude);ok(p)},ko,{enableHighAccuracy:true,timeout:15000,maximumAge:30000}):ko();
+function homeUI(){homing=0;lab().textContent='Arrivée';$('to').placeholder='Adresse, lieu ou station';const x=$('hx'),on=S.home&&S.b?.n===HN;x.hidden=!on&&!hmsg;x.innerHTML=(hmsg?`<p style="margin:0 0 4px;font-weight:600">${esc(hmsg)}</p>`:'')+(on?`<p style="margin:0">Appartement : ${esc(S.home.ad)}</p><button data-hm="edit">Changer l’adresse</button><button data-hm="send">Envoyer à la famille</button>`:'')}
+// Raccourcis : destination fixe, départ depuis la position actuelle
+const GO=[{n:'The Palomar',g:[51.51122,-.13271]},{n:'Piccadilly Circus',s:'Piccadilly Circus'}];
+function goTo(d,e){if(d.g)d={n:d.n,p:bxy(...d.g)};const t=e.textContent;S.b={n:d.n,s:d.s||nst(d.p),...(d.p?{p:d.p}:{})};S.ex=S.o=0;e.textContent='Localisation';$('sug').hidden=true;
+  const end=m=>{e.textContent=t;hmsg=m||'';show()};
+  locate(p=>{S.a={n:'Ma position',s:nst(p),p};end()},()=>{if(S.a?.n===d.n)S.a=null;end(S.a?'Position introuvable. Vérifie ton départ ci-dessous.':'Position introuvable. Choisis ton départ ci-dessous.')})}
+const goHome=()=>goTo({n:HN,p:S.home.p},$('ht'));
+$('go2').onclick=e=>{const b=e.target.closest('[data-go]');if(b&&b.textContent!=='Localisation')goTo(GO[+b.dataset.go],b)};
+function setHome(p,ad){S.home={p,ad:String(ad).slice(0,120)};hmsg='';save();goHome()}
+function askHome(){hmsg='Écris l’adresse de l’appartement. Tu ne le feras qu’une fois.';homeUI();homing=1;lab().textContent='Appart.';const e=$('to');e.placeholder='Adresse ou code postal';e.value='';e.focus();suggest('to')}
+$('home').onclick=()=>{if($('ht').textContent!=='Retour à l’appartement')return;$('sug').hidden=true;S.home?goHome():askHome()};
+$('hx').onclick=async e=>{const m=e.target.dataset?.hm;if(m==='edit')return askHome();if(m!=='send')return;const[la,lo]=ll(S.home.p),u=location.href.split(/[?#]/)[0]+'#appart='+la+','+lo+','+encodeURIComponent(S.home.ad);
+  try{if(navigator.share)await navigator.share({title:'Guide métro Londres',text:'Appli métro avec l’adresse de l’appartement',url:u});else{await navigator.clipboard.writeText(u);hmsg='Lien copié. Envoie-le seulement à ta famille.';homeUI()}}catch(x){if(x?.name!=='AbortError'){hmsg='Partage impossible sur cet appareil.';homeUI()}}};
+function homeLink(){const m=/^#appart=(-?[\d.]+),(-?[\d.]+),(.*)$/.exec(location.hash);if(!m)return;const la=+m[1],lo=+m[2];try{history.replaceState(null,'',location.pathname)}catch{}if(!(la>51.2&&la<51.8&&lo>-1&&lo<.4))return;let t='';try{t=decodeURIComponent(m[3])}catch{}S.home={p:bxy(la,lo),ad:(t||'adresse reçue').slice(0,120)};hmsg='Adresse de l’appartement enregistrée : '+S.home.ad+'. Touche « Retour à l’appartement » pour rentrer.';save()}
+const pick=x=>{if(homing&&act==='to'){wn++;$('sug').hidden=true;document.activeElement?.blur();if(x.me){$('ht').textContent='Recherche de ta position';return locate(p=>{$('ht').textContent='Retour à l’appartement';setHome(p,'position enregistrée, près de '+nst(p))},()=>{$('ht').textContent='Retour à l’appartement';hmsg='Position introuvable. Écris plutôt l’adresse.';show()})}return setHome(ptOf(x),[x.n,...String(x.d||'').split(', ').filter(t=>t&&!/^(Adresse|Lieu|Rue|Code postal|Récent|Londres)$/.test(t))].join(', '))}hmsg='';wn++;S.rec=[{n:x.n,s:x.s,...(x.p&&x.n!==x.s?{p:x.p}:{})},...(S.rec||[]).filter(r=>r.n!==x.n)].slice(0,5);S[act==='from'?'a':'b']={s:x.s,n:x.n,...(x.p?{p:x.p}:{})};S.ex=0;S.o=0;$('sug').hidden=true;document.activeElement?.blur();show()};
 for(const id of['from','to']){const e=$(id);e.onfocus=()=>{e.select();const v=e.value;e.value='';suggest(id);e.value=v;e.select()};e.oninput=()=>suggest(id);e.onkeydown=k=>{if(k.key==='Enter'&&!$('sug').hidden){k.preventDefault();if(hits[0])pick(hits[0]);else{wgo=1;if($('wait')?.firstElementChild)wdeep?.()}}if(k.key==='Escape'){$('sug').hidden=true;show()}}}
 $('sug').onclick=e=>{const b=e.target.closest('[data-h]');if(b)pick(hits[b.dataset.h])};
-document.addEventListener('pointerdown',e=>{if(!$('sug').hidden&&!e.target.closest('.f')){$('sug').hidden=true;for(const[k,i]of[['a','from'],['b','to']])$(i).value=S[k]?.n||''}});
+document.addEventListener('pointerdown',e=>{if((homing||!$('sug').hidden)&&!e.target.closest('.f')){$('sug').hidden=true;if(homing){hmsg='';homeUI()}for(const[k,i]of[['a','from'],['b','to']])$(i).value=S[k]?.n||''}});
 document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{S[b.dataset.clr==='from'?'a':'b']=null;S.ex=0;show();$(b.dataset.clr).focus()});
-$('swap').onclick=()=>{[S.a,S.b]=[S.b,S.a];S.o=0;show()};
+$('swap').onclick=()=>{hmsg='';[S.a,S.b]=[S.b,S.a];S.o=0;show()};
 let picking=0;const pkset=v=>{picking=v;$('pk').hidden=!v};$('onm').onclick=()=>{if(S.m==='bus'){tab('bus');ball();$('bk').hidden=false;BV.k=Math.max(BV.k,130);bdraw();return}route=sel=null;tab('map');lineUI();card(null);pkset(1)};
 // Géolocalisation : refusée dans la page claude.ai, active seulement si l'appli est hébergée à sa propre adresse https
 if(self===top&&isSecureContext&&navigator.geolocation&&!/claude/.test(location.hostname)){$('here').hidden=false;$('here').onclick=()=>{const b=$('here'),bus=S.m==='bus';b.textContent='Recherche de ta position';
@@ -21932,6 +21952,7 @@ if(!$('here').hidden){const b=$('bhere');b.hidden=false;b.onclick=()=>{b.textCon
     ball();mark={n:'Tu es ici',p};bnear=B.s.map((s,i)=>[i,Math.hypot(s.p[0]-p[0],s.p[1]-p[1])]).filter(x=>x[1]<3).sort((a,b)=>a[1]-b[1]).slice(0,10);[BV.x,BV.y]=p;BV.k=420;busUI();bdraw()},
   ()=>{b.textContent='Position refusée ou introuvable, réessayer'},{enableHighAccuracy:true,timeout:15000,maximumAge:15000})}}
 setTimeout(busGet,1500);
+homeLink();addEventListener('hashchange',()=>{homeLink();if(!$('trip').hidden&&!S.on)show()});
 lineUI();tab('trip');
 }
 </script></body></html>
