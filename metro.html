@@ -21952,6 +21952,7 @@ if(!$('here').hidden){const b=$('bhere');b.hidden=false;b.onclick=()=>{b.textCon
     ball();mark={n:'Tu es ici',p};bnear=B.s.map((s,i)=>[i,Math.hypot(s.p[0]-p[0],s.p[1]-p[1])]).filter(x=>x[1]<3).sort((a,b)=>a[1]-b[1]).slice(0,10);[BV.x,BV.y]=p;BV.k=420;busUI();bdraw()},
   ()=>{b.textContent='Position refusée ou introuvable, réessayer'},{enableHighAccuracy:true,timeout:15000,maximumAge:15000})}}
 setTimeout(busGet,1500);
+S.home??={p:bxy(51.51655,-.12544),ad:'14 West Central Street, WC1A 1JH'};
 homeLink();addEventListener('hashchange',()=>{homeLink();if(!$('trip').hidden&&!S.on)show()});
 lineUI();tab('trip');
 }
