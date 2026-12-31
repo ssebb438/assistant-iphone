@@ -21661,9 +21661,9 @@ function suggest0(id){act=id;const q=norm($(id).value);if(S.m==='bus'&&B.ok&&q)r
 let homing=0,hmsg='';const HN='Appartement',lab=()=>document.querySelector('label[for=to]');
 const GEO=self===top&&isSecureContext&&navigator.geolocation&&!/claude/.test(location.hostname);
 const locate=(ok,ko)=>GEO?navigator.geolocation.getCurrentPosition(g=>{S.geo=1;const p=bxy(g.coords.latitude,g.coords.longitude);ok(p)},ko,{enableHighAccuracy:true,timeout:15000,maximumAge:30000}):ko();
-function homeUI(){homing=0;lab().textContent='Arrivée';$('to').placeholder='Adresse, lieu ou station';const x=$('hx'),on=S.home&&S.b?.n===HN;x.hidden=!on&&!hmsg;x.innerHTML=(hmsg?`<p style="margin:0 0 4px;font-weight:600">${esc(hmsg)}</p>`:'')+(on?`<p style="margin:0">Appartement : ${esc(S.home.ad)}</p><button data-hm="edit">Changer l’adresse</button><button data-hm="send">Envoyer à la famille</button>`:'')}
+function homeUI(){homing=0;lab().textContent='Arrivée';$('to').placeholder='Adresse, lieu ou station';const x=$('hx'),on=S.home&&S.b?.n===HN;fx=GO.find(d=>d.ad&&d.n===S.b?.n);x.hidden=!on&&!hmsg&&!fx;x.innerHTML=(hmsg?`<p style="margin:0 0 4px;font-weight:600">${esc(hmsg)}</p>`:'')+(on?`<p style="margin:0">Appartement : ${esc(S.home.ad)}</p><button data-hm="edit">Changer l’adresse</button><button data-hm="send">Envoyer à la famille</button>`:fx?`<p style="margin:0">${esc(fx.n)} : ${esc(fx.ad)}</p>`:'')}
 // Raccourcis : destination fixe, départ depuis la position actuelle
-const GO=[{n:'The Palomar',g:[51.51122,-.13271]},{n:'Piccadilly Circus',s:'Piccadilly Circus'}];
+const GO=[{n:'The Palomar',g:[51.51122,-.13271],ad:'34 Rupert Street, W1D 6DN'},{n:'Piccadilly Circus',s:'Piccadilly Circus'}];
 function goTo(d,e){if(d.g)d={n:d.n,p:bxy(...d.g)};const t=e.textContent;S.b={n:d.n,s:d.s||nst(d.p),...(d.p?{p:d.p}:{})};S.ex=S.o=0;e.textContent='Localisation';$('sug').hidden=true;
   const end=m=>{e.textContent=t;hmsg=m||'';show()};
   locate(p=>{S.a={n:'Ma position',s:nst(p),p};end()},()=>{if(S.a?.n===d.n)S.a=null;end(S.a?'Position introuvable. Vérifie ton départ ci-dessous.':'Position introuvable. Choisis ton départ ci-dessous.')})}
